@@ -1,0 +1,8 @@
+name = "podcaster"
+account_id = "0b456d065e7e7fbf548c1814a63c25fb"
+main = "src/index.ts"
+compatibility_date = "2026-02-14"
+
+[[r2_buckets]]
+binding = "PODCAST_BUCKET"
+bucket_name = "podcaster"

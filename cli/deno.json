@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "init": "deno run -A publish.ts init",
+    "publish": "deno run -A publish.ts publish",
+    "list": "deno run -A publish.ts list",
+    "delete": "deno run -A publish.ts delete"
+  },
+  "imports": {
+    "@std/cli": "jsr:@std/cli@^1"
+  }
+}
