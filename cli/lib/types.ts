@@ -21,6 +21,7 @@ export interface Episode {
   episodeNumber: number;
   explicit: boolean;
   episodeType: "full" | "trailer" | "bonus";
+  link?: string; // original source URL
 }
 
 export interface FeedData {

@@ -19,6 +19,7 @@ const args = parseArgs(Deno.args, {
     "episode-type",
     "duration",
     "id",
+    "link",
   ],
   default: {
     "episode-type": "full",
@@ -139,6 +140,7 @@ switch (command) {
       episodeNumber: data.episodes.length + 1,
       explicit: false,
       episodeType: (args["episode-type"] as Episode["episodeType"]) || "full",
+      ...(args.link ? { link: args.link } : {}),
     };
 
     console.log(`Uploading ${filename} (${(stat.size / 1024 / 1024).toFixed(1)} MB)...`);
@@ -200,7 +202,7 @@ Commands:
 
   publish  Upload episode and update feed
            --title (required), --audio <path> (required)
-           --description, --date, --episode-type, --duration
+           --description, --date, --episode-type, --duration, --link
 
   list     List all episodes
 

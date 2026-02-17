@@ -15,8 +15,9 @@ function formatRfc2822(iso: string): string {
 
 function buildItem(ep: Episode, baseUrl: string): string {
   const url = `${baseUrl}/episodes/${ep.filename}`;
+  const linkTag = ep.link ? `\n      <link>${escapeXml(ep.link)}</link>` : "";
   return `    <item>
-      <title>${escapeXml(ep.title)}</title>
+      <title>${escapeXml(ep.title)}</title>${linkTag}
       <description>${escapeXml(ep.description)}</description>
       <enclosure url="${escapeXml(url)}" length="${ep.fileSize}" type="audio/mpeg"/>
       <guid isPermaLink="false">${escapeXml(ep.id)}</guid>
