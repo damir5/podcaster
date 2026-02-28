@@ -21,6 +21,7 @@ const args = parseArgs(Deno.args, {
     "id",
     "link",
   ],
+  boolean: ["json"],
   default: {
     "episode-type": "full",
     description: "",
@@ -32,6 +33,16 @@ const command = args._[0] as string;
 async function getEpisodesJson(): Promise<FeedData> {
   const raw = await r2Get("episodes.json");
   return JSON.parse(raw) as FeedData;
+}
+
+function printResult(payload: Record<string, unknown>) {
+  if (args.json) {
+    console.log(JSON.stringify(payload, null, 2));
+  } else if (typeof payload.audioUrl === "string") {
+    console.log(payload.audioUrl);
+  } else if (typeof payload.feedUrl === "string") {
+    console.log(payload.feedUrl);
+  }
 }
 
 async function saveAndRebuild(data: FeedData): Promise<void> {
@@ -51,9 +62,12 @@ async function getDuration(audioPath: string): Promise<string> {
   try {
     const cmd = new Deno.Command("ffprobe", {
       args: [
-        "-v", "quiet",
-        "-show_entries", "format=duration",
-        "-of", "csv=p=0",
+        "-v",
+        "quiet",
+        "-show_entries",
+        "format=duration",
+        "-of",
+        "csv=p=0",
         audioPath,
       ],
       stdout: "piped",
@@ -64,7 +78,9 @@ async function getDuration(audioPath: string): Promise<string> {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = Math.floor(seconds % 60);
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${
+      String(s).padStart(2, "0")
+    }`;
   } catch {
     return "00:00:00";
   }
@@ -107,8 +123,12 @@ switch (command) {
     }
 
     await saveAndRebuild(data);
-    console.log("Initialized podcast feed.");
-    console.log(`Feed URL: ${baseUrl}/feed.xml`);
+    printResult({
+      title,
+      feedUrl: `${baseUrl}/feed.xml`,
+      author,
+      email,
+    });
     break;
   }
 
@@ -149,8 +169,16 @@ switch (command) {
     data.episodes.push(episode);
     await saveAndRebuild(data);
 
-    console.log(`Published: "${title}" (Episode ${episode.episodeNumber})`);
-    console.log(`Audio: ${data.meta.baseUrl}/episodes/${filename}`);
+    printResult({
+      id: episode.id,
+      title,
+      episodeNumber: episode.episodeNumber,
+      audioUrl: `${data.meta.baseUrl}/episodes/${filename}`,
+      feedUrl: `${data.meta.baseUrl}/feed.xml`,
+      duration,
+      date,
+      link: args.link || null,
+    });
     break;
   }
 
